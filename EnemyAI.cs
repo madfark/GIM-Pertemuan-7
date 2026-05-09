@@ -15,8 +15,9 @@ public class EnemyAI : MonoBehaviour
     public float chaseSpeed = 4f;
 
     [Header("Detection")]
-    public float chaseRange = 4f;
-    public float patrolTime = 5f;
+    public float chaseRange = 5f;
+    //public float patrolTime = 5f;
+    public float patrolchange = 4f;
 
     private Rigidbody2D rb;
     //private Vector2 direction;
@@ -30,12 +31,13 @@ public class EnemyAI : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         //currentinput = EnemyState.Patrol;
+        currentstate = EnemyState.Patrol;
         Chooserandom();
     }
 
     private void Update()
     {
-        float jarak = Vector2.Distance(transform.position, player.position);
+        float distance = Vector2.Distance(transform.position, player.position);
 
         //switch (currentinput)
         //{
@@ -51,11 +53,11 @@ public class EnemyAI : MonoBehaviour
         switch (currentstate)
         {
             case EnemyState.Patrol:
-                Patrol(jarak);
+                Patrol(distance);
                 break;
 
             case EnemyState.Chase:
-                Chase(jarak);
+                Chase(distance);
                 break;
         }
 
@@ -81,31 +83,35 @@ public class EnemyAI : MonoBehaviour
         move = new Vector2(x, y).normalized;
     }
 
-    void Patrol(float distance)
+    //void Patrol(float distance)
+    void Patrol(float jarak)
     {
         //patroli += Time.deltaTime;
         patroltime += Time.deltaTime;
         //if (patroli >= patrolTime)
-        if (patroltime >= patrolTime)
+        if (patroltime >= patrolchange)
         {
             Chooserandom();
             //patroli = 0f;
-            patroltime = 0f;
+            patroltime = 0;
         }
 
-        if (distance <= chaseRange)
+        //if (distance <= chaseRange)
+        if (jarak <= chaseRange)
         {
             //currentinput = EnemyState.Chase;
             currentstate = EnemyState.Chase;
         }
     }
-    
-    void Chase(float distance)
+
+    //void Chase(float distance)
+    void Chase(float jarak)
     {
         //direction = (player.position - transform.position).normalized;
         move = (player.position - transform.position).normalized;
 
-        if (distance > chaseRange)
+        //if (distance > chaseRange)
+        if (jarak >= chaseRange)
         {
             //currentinput = EnemyState.Patrol;
             currentstate = EnemyState.Patrol;
@@ -119,13 +125,19 @@ public class EnemyAI : MonoBehaviour
         if (move != Vector2.zero)
         {
             //float target = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            float target = Mathf.Atan2(move.y, move.x) * Mathf.Rad2Deg;
-            target += 90f;
+            float angel = Mathf.Atan2(move.y, move.x) * Mathf.Rad2Deg;
 
-            Quaternion targetRotate = Quaternion.Euler(0, 0, target);
-
+            //target += 90f;
+            angel += 90f;
+            //Quaternion targetRotate = Quaternion.Euler(0, 0, target);
             transform.rotation = Quaternion.RotateTowards
-                ( transform.rotation, targetRotate, 250f);
+            (
+            //transform.rotation = Quaternion.RotateTowards
+            //( transform.rotation, targetRotate, 250f);
+                transform.rotation, 
+                Quaternion.Euler(0, 0, angel),
+                250f * Time.deltaTime
+            );
         }
     }
 
@@ -137,7 +149,4 @@ public class EnemyAI : MonoBehaviour
             Chooserandom();
         }
     }
-
-
-
 }
